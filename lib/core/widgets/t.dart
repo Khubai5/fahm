@@ -22,7 +22,12 @@ class T extends ConsumerWidget {
 
 /// Urdu content text (not an interface label) with its Roman Urdu twin.
 class UrduWithRoman extends StatelessWidget {
-  const UrduWithRoman({super.key, required this.urdu, required this.roman, this.style});
+  const UrduWithRoman({
+    super.key,
+    required this.urdu,
+    required this.roman,
+    this.style,
+  });
 
   final String urdu;
   final String roman;
@@ -30,10 +35,10 @@ class UrduWithRoman extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        withRoman(urdu, roman),
-        style: style,
-        textDirection: TextDirection.rtl,
-      );
+    withRoman(urdu, roman),
+    style: style,
+    textDirection: TextDirection.rtl,
+  );
 }
 
 extension TrContext on WidgetRef {

@@ -8,7 +8,12 @@ import '../onboarding/profile.dart';
 /// rules: no facial features, loose full-length clothing, the boy keeps his
 /// white cap and beard, the girl keeps a full hijab and abaya.
 class MascotView extends StatelessWidget {
-  const MascotView({super.key, required this.mascot, this.size = 160, this.showBadge = true});
+  const MascotView({
+    super.key,
+    required this.mascot,
+    this.size = 160,
+    this.showBadge = true,
+  });
 
   final Mascot mascot;
   final double size;
@@ -16,15 +21,18 @@ class MascotView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: mascot == Mascot.boy ? 'Fahm boy mascot' : 'Fahm girl mascot',
-        child: Stack(alignment: Alignment.topRight, children: [
-          CustomPaint(
-            size: Size(size, size * 1.25),
-            painter: mascot == Mascot.boy ? _BoyPainter() : _GirlPainter(),
-          ),
-          if (showBadge) const PlaceholderBadge(),
-        ]),
-      );
+    label: mascot == Mascot.boy ? 'Fahm boy mascot' : 'Fahm girl mascot',
+    child: Stack(
+      alignment: Alignment.topRight,
+      children: [
+        CustomPaint(
+          size: Size(size, size * 1.25),
+          painter: mascot == Mascot.boy ? _BoyPainter() : _GirlPainter(),
+        ),
+        if (showBadge) const PlaceholderBadge(),
+      ],
+    ),
+  );
 }
 
 const _skin = Color(0xFFE6C49F);
@@ -55,7 +63,10 @@ class _BoyPainter extends CustomPainter {
     canvas.drawPath(robe, _fill(_robe));
     canvas.drawPath(robe, _stroke(_robeEdge));
     // Head: smooth, no facial features.
-    final head = Rect.fromCircle(center: Offset(cx, h * 0.27), radius: w * 0.17);
+    final head = Rect.fromCircle(
+      center: Offset(cx, h * 0.27),
+      radius: w * 0.17,
+    );
     canvas.drawOval(head, _fill(_skin));
     // Beard: covers the lower part of the face.
     final beard = Path()
@@ -67,7 +78,11 @@ class _BoyPainter extends CustomPainter {
     canvas.drawPath(beard, _fill(_beard));
     // White cap (kufi) covering all hair.
     final cap = Path()
-      ..addArc(Rect.fromCircle(center: Offset(cx, h * 0.25), radius: w * 0.18), 3.14159, 3.14159)
+      ..addArc(
+        Rect.fromCircle(center: Offset(cx, h * 0.25), radius: w * 0.18),
+        3.14159,
+        3.14159,
+      )
       ..close();
     canvas.drawPath(cap, _fill(_cap));
     canvas.drawPath(cap, _stroke(_robeEdge));
@@ -92,15 +107,27 @@ class _GirlPainter extends CustomPainter {
     // Full hijab: covers hair, neck and chest.
     final hijab = Path()
       ..moveTo(cx, h * 0.06)
-      ..cubicTo(cx - w * 0.30, h * 0.06, cx - w * 0.34, h * 0.40, cx - w * 0.30, h * 0.58)
+      ..cubicTo(
+        cx - w * 0.30,
+        h * 0.06,
+        cx - w * 0.34,
+        h * 0.40,
+        cx - w * 0.30,
+        h * 0.58,
+      )
       ..quadraticBezierTo(cx, h * 0.66, cx + w * 0.30, h * 0.58)
       ..cubicTo(cx + w * 0.34, h * 0.40, cx + w * 0.30, h * 0.06, cx, h * 0.06)
       ..close();
     canvas.drawPath(hijab, _fill(_hijab));
     // Face opening: smooth oval, no facial features.
     canvas.drawOval(
-        Rect.fromCenter(center: Offset(cx, h * 0.27), width: w * 0.26, height: w * 0.30),
-        _fill(_skin));
+      Rect.fromCenter(
+        center: Offset(cx, h * 0.27),
+        width: w * 0.26,
+        height: w * 0.30,
+      ),
+      _fill(_skin),
+    );
   }
 
   @override

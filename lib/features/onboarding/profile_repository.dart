@@ -27,6 +27,7 @@ class ProfileRepository {
   Future<void> setMascot(Mascot m) {
     final uid = _client.auth.currentUser!.id;
     return _profiles
-        .update({'mascot': m.name, 'mascot_look': '${m.name}-base'}).eq('id', uid);
+        .update({'mascot': m.name, 'mascot_look': '${m.name}-base'})
+        .eq('id', uid);
   }
 }

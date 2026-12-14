@@ -10,4 +10,4 @@ trap '"$pgbin/pg_ctl" -D "$tmp/data" stop -m immediate >/dev/null 2>&1 || true; 
 psql=(psql -h "$tmp" -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
 "${psql[@]}" -f "$here/00_local_shim.sql"
 for f in "$here"/../migrations/*.sql; do "${psql[@]}" -f "$f"; done
-"${psql[@]}" -f "$here/10_rls_test.sql"
+for t in "$here"/[1-9]*_test.sql; do "${psql[@]}" -f "$t"; done

@@ -26,28 +26,28 @@ class Profile {
   final int dailyGoalXp;
 
   factory Profile.fromRow(Map<String, dynamic> r) => Profile(
-        id: r['id'] as String,
-        username: r['username'] as String,
-        displayName: r['display_name'] as String,
-        timeZone: r['time_zone'] as String,
-        uiLanguage: r['ui_language'] as String,
-        mascot: Mascot.values.byName(r['mascot'] as String),
-        mascotLook: r['mascot_look'] as String,
-        level: Level.values.byName(r['level'] as String),
-        dailyGoalXp: r['daily_goal_xp'] as int,
-      );
+    id: r['id'] as String,
+    username: r['username'] as String,
+    displayName: r['display_name'] as String,
+    timeZone: r['time_zone'] as String,
+    uiLanguage: r['ui_language'] as String,
+    mascot: Mascot.values.byName(r['mascot'] as String),
+    mascotLook: r['mascot_look'] as String,
+    level: Level.values.byName(r['level'] as String),
+    dailyGoalXp: r['daily_goal_xp'] as int,
+  );
 
   Map<String, dynamic> toRow() => {
-        'id': id,
-        'username': username,
-        'display_name': displayName,
-        'time_zone': timeZone,
-        'ui_language': uiLanguage,
-        'mascot': mascot.name,
-        'mascot_look': mascotLook,
-        'level': level.name,
-        'daily_goal_xp': dailyGoalXp,
-      };
+    'id': id,
+    'username': username,
+    'display_name': displayName,
+    'time_zone': timeZone,
+    'ui_language': uiLanguage,
+    'mascot': mascot.name,
+    'mascot_look': mascotLook,
+    'level': level.name,
+    'daily_goal_xp': dailyGoalXp,
+  };
 }
 
 /// Mirrors the database check on app.profiles.username.

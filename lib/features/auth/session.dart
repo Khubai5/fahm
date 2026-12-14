@@ -30,7 +30,9 @@ class AppSession extends ChangeNotifier {
     } else {
       try {
         profile = await profiles.fetchMine();
-        status = profile == null ? SessionStatus.needsProfile : SessionStatus.ready;
+        status = profile == null
+            ? SessionStatus.needsProfile
+            : SessionStatus.ready;
       } catch (_) {
         status = SessionStatus.error;
       }

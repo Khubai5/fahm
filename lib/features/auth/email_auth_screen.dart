@@ -42,16 +42,19 @@ class _EmailAuthScreenState extends ConsumerState<EmailAuthScreen> {
     try {
       if (widget.mode == AuthMode.signUp) {
         final res = await auth.signUp(
-            email: _email.text.trim(),
-            password: _password.text,
-            emailRedirectTo: AppConfig.authRedirect);
+          email: _email.text.trim(),
+          password: _password.text,
+          emailRedirectTo: AppConfig.authRedirect,
+        );
         if (res.session == null) {
           // Email confirmation is on: the user must confirm before logging in.
           setState(() => _message = ref.tr(S.checkEmail));
         }
       } else {
         await auth.signInWithPassword(
-            email: _email.text.trim(), password: _password.text);
+          email: _email.text.trim(),
+          password: _password.text,
+        );
       }
     } on AuthException catch (e) {
       setState(() => _message = e.message);
@@ -73,37 +76,42 @@ class _EmailAuthScreenState extends ConsumerState<EmailAuthScreen> {
       body: SafeArea(
         child: Form(
           key: _form,
-          child: ListView(padding: const EdgeInsets.all(24), children: [
-            TextFormField(
-              key: const Key('email'),
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email],
-              decoration: InputDecoration(labelText: ref.tr(S.email)),
-              validator: (v) =>
-                  (v == null || !v.contains('@')) ? ref.tr(S.email) : null,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              key: const Key('password'),
-              controller: _password,
-              obscureText: true,
-              decoration: InputDecoration(labelText: ref.tr(S.password)),
-              validator: (v) => (v == null || v.length < 8) ? '8+' : null,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _busy ? null : _submit,
-              child: _busy
-                  ? const SizedBox.square(
-                      dimension: 20, child: CircularProgressIndicator())
-                  : T(title),
-            ),
-            if (_message != null) ...[
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              TextFormField(
+                key: const Key('email'),
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: InputDecoration(labelText: ref.tr(S.email)),
+                validator: (v) =>
+                    (v == null || !v.contains('@')) ? ref.tr(S.email) : null,
+              ),
               const SizedBox(height: 16),
-              Text(_message!, textAlign: TextAlign.center),
+              TextFormField(
+                key: const Key('password'),
+                controller: _password,
+                obscureText: true,
+                decoration: InputDecoration(labelText: ref.tr(S.password)),
+                validator: (v) => (v == null || v.length < 8) ? '8+' : null,
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: _busy ? null : _submit,
+                child: _busy
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(),
+                      )
+                    : T(title),
+              ),
+              if (_message != null) ...[
+                const SizedBox(height: 16),
+                Text(_message!, textAlign: TextAlign.center),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
     );

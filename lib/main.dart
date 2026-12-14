@@ -13,9 +13,14 @@ Future<void> main() async {
     runApp(const MissingConfigApp());
     return;
   }
-  await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabasePublishableKey);
-  runApp(ProviderScope(
-    overrides: [supabaseProvider.overrideWithValue(Supabase.instance.client)],
-    child: const FahmApp(),
-  ));
+  await Supabase.initialize(
+    url: AppConfig.supabaseUrl,
+    publishableKey: AppConfig.supabasePublishableKey,
+  );
+  runApp(
+    ProviderScope(
+      overrides: [supabaseProvider.overrideWithValue(Supabase.instance.client)],
+      child: const FahmApp(),
+    ),
+  );
 }
