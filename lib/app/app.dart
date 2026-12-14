@@ -24,7 +24,9 @@ class _FahmAppState extends ConsumerState<FahmApp> {
     final session = ref.read(sessionProvider);
     session.addListener(() {
       final lang = session.profile?.uiLanguage;
-      if (lang != null) ref.read(languageProvider.notifier).set(UiLanguage.values.byName(lang));
+      if (lang != null) {
+        ref.read(languageProvider.notifier).set(UiLanguage.values.byName(lang));
+      }
     });
   }
 

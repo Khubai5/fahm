@@ -20,7 +20,14 @@ final tracksProvider = FutureProvider<List<Track>>((ref) async {
       .order('sort_order');
   return [
     for (final r in rows)
-      Track(r['id'] as int, r['slug'] as String,
-          Tr(r['name_en'] as String, r['name_ur'] as String, r['name_ur_roman'] as String)),
+      Track(
+        r['id'] as int,
+        r['slug'] as String,
+        Tr(
+          r['name_en'] as String,
+          r['name_ur'] as String,
+          r['name_ur_roman'] as String,
+        ),
+      ),
   ];
 });

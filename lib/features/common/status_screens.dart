@@ -17,20 +17,23 @@ class ErrorScreen extends ConsumerWidget {
   const ErrorScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const T(S.genericError, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => ref.read(sessionProvider).refresh(),
-                child: const Text('Retry'),
-              ),
-            ]),
-          ),
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const T(S.genericError, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => ref.read(sessionProvider).refresh(),
+              child: const Text('Retry'),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Shown instead of the app when SUPABASE_URL / SUPABASE_ANON_KEY were not
@@ -39,19 +42,19 @@ class MissingConfigApp extends StatelessWidget {
   const MissingConfigApp({super.key});
   @override
   Widget build(BuildContext context) => const MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                'Fahm is not configured.\n\nRun with --dart-define=SUPABASE_URL=... '
-                'and --dart-define=SUPABASE_PUBLISHABLE_KEY=... (see README).',
-                textAlign: TextAlign.center,
-              ),
-            ),
+    home: Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Fahm is not configured.\n\nRun with --dart-define=SUPABASE_URL=... '
+            'and --dart-define=SUPABASE_PUBLISHABLE_KEY=... (see README).',
+            textAlign: TextAlign.center,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// A clearly labelled stand-in for a screen planned in a later milestone.
@@ -60,15 +63,18 @@ class NotBuiltYet extends StatelessWidget {
   final Tr title;
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            T(title, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            const PlaceholderBadge(),
-            const SizedBox(height: 12),
-            const T(S.notBuiltYet, textAlign: TextAlign.center),
-          ]),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          T(title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
+          const PlaceholderBadge(),
+          const SizedBox(height: 12),
+          const T(S.notBuiltYet, textAlign: TextAlign.center),
+        ],
+      ),
+    ),
+  );
 }

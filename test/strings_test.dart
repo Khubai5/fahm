@@ -6,7 +6,11 @@ void main() {
     for (final t in S.all) {
       expect(t.en.trim(), isNotEmpty);
       expect(t.ur.trim(), isNotEmpty, reason: 'missing Urdu for "${t.en}"');
-      expect(t.urRoman.trim(), isNotEmpty, reason: 'missing Roman Urdu for "${t.ur}"');
+      expect(
+        t.urRoman.trim(),
+        isNotEmpty,
+        reason: 'missing Roman Urdu for "${t.ur}"',
+      );
     }
   });
 

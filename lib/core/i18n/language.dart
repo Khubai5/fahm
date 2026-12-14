@@ -11,5 +11,6 @@ class LanguageNotifier extends Notifier<UiLanguage> {
   void set(UiLanguage lang) => state = lang;
 }
 
-final languageProvider =
-    NotifierProvider<LanguageNotifier, UiLanguage>(LanguageNotifier.new);
+final languageProvider = NotifierProvider<LanguageNotifier, UiLanguage>(
+  LanguageNotifier.new,
+);

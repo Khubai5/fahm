@@ -14,11 +14,20 @@ import '../../core/widgets/t.dart';
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
-  Future<void> _oauth(BuildContext context, WidgetRef ref, OAuthProvider p) async {
+  Future<void> _oauth(
+    BuildContext context,
+    WidgetRef ref,
+    OAuthProvider p,
+  ) async {
     try {
-      await ref.read(supabaseProvider).auth.signInWithOAuth(p,
-          redirectTo: AppConfig.authRedirect,
-          authScreenLaunchMode: LaunchMode.externalApplication);
+      await ref
+          .read(supabaseProvider)
+          .auth
+          .signInWithOAuth(
+            p,
+            redirectTo: AppConfig.authRedirect,
+            authScreenLaunchMode: LaunchMode.externalApplication,
+          );
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
@@ -42,7 +51,10 @@ class WelcomeScreen extends ConsumerWidget {
                 child: SegmentedButton<UiLanguage>(
                   segments: const [
                     ButtonSegment(value: UiLanguage.en, label: Text('English')),
-                    ButtonSegment(value: UiLanguage.ur, label: Text('اردو (Urdu)')),
+                    ButtonSegment(
+                      value: UiLanguage.ur,
+                      label: Text('اردو (Urdu)'),
+                    ),
                   ],
                   selected: {lang},
                   onSelectionChanged: (s) =>
@@ -50,19 +62,26 @@ class WelcomeScreen extends ConsumerWidget {
                 ),
               ),
               const Spacer(),
-              Text('فَهْم',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 64,
-                      color: FahmColors.emerald,
-                      fontWeight: FontWeight.w700)),
-              Text('Fahm',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineMedium),
+              Text(
+                'فَهْم',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 64,
+                  color: FahmColors.emerald,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                'Fahm',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
               const SizedBox(height: 12),
-              T(S.tagline,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium),
+              T(
+                S.tagline,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const Spacer(),
               FilledButton(
                 key: const Key('signup'),

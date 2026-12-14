@@ -5,7 +5,8 @@ import '../features/auth/session.dart';
 
 /// Supplied in main.dart once Supabase is initialised.
 final supabaseProvider = Provider<SupabaseClient>(
-    (ref) => throw UnimplementedError('supabaseProvider must be overridden'));
+  (ref) => throw UnimplementedError('supabaseProvider must be overridden'),
+);
 
 final sessionProvider = Provider<AppSession>((ref) {
   final s = AppSession(ref.watch(supabaseProvider));

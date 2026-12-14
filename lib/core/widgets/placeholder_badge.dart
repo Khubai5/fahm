@@ -10,13 +10,15 @@ class PlaceholderBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          color: Colors.amber.shade100,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.amber.shade700),
-        ),
-        child: T(S.placeholder,
-            style: TextStyle(fontSize: 11, color: Colors.amber.shade900)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: Colors.amber.shade100,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: Colors.amber.shade700),
+    ),
+    child: T(
+      S.placeholder,
+      style: TextStyle(fontSize: 11, color: Colors.amber.shade900),
+    ),
+  );
 }

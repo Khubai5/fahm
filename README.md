@@ -4,7 +4,7 @@ Islamic learning and daily practice app for Android and iOS. Flutter + Supabase.
 
 Planning documents: Stage 1 product plan and mascot brief (shared in the project thread).
 
-## Status: milestone M2 (foundation)
+## Status: milestones M2 (foundation) and M3 (winding path)
 
 | Area | State |
 | --- | --- |
@@ -16,9 +16,13 @@ Planning documents: Stage 1 product plan and mascot brief (shared in the project
 | Urdu and Roman Urdu interface strings | **Draft, pending reviewer approval** |
 | Database: schemas, six tracks, profiles, privacy defaults, mascot looks, row-level security | Implemented, tested locally |
 | Six-tab navigation; Home with profile, mascot and six tracks from the database | Implemented |
+| My Path: six-track switcher; Track 1 winding path with units, done / current / locked lessons, treasure chests, milestones and the mascot beside the current lesson | Implemented (M3) |
+| Track 1 path data: Juz 30 from Surah 114 downward; only An-Naas (114) and Al-Falaq (113) seeded so far | Implemented; more Surahs arrive with the content import (M4) |
+| Paths for Tracks 2 to 6 | **Not built yet**: shows a labelled empty state until their lessons exist |
+| Lesson player, opening chests | **Not built yet** (M5, Stage 9); the Start button is disabled |
 | Mascot art | **Placeholder** drawn in code until approved illustrations arrive |
 | Streak, XP, daily goal progress, continue learning | **Placeholder** (M5) |
-| My Path, Progress, Friends, Leagues tabs; social sections on Home | **Not built yet** (later milestones) |
+| Progress, Friends, Leagues tabs; social sections on Home | **Not built yet** (later milestones) |
 | Bundle id `app.fahm` | **Placeholder**, change before store setup |
 
 ## Run it
