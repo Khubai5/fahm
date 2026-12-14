@@ -25,7 +25,7 @@ do $$ begin
   if (select count(*) from canon.ayahs where surah_number = 114) <> 2 then raise exception 'FAIL: ayahs not readable'; end if;
   if (select count(*) from canon.word_meanings) <> 0 then raise exception 'FAIL: draft meaning visible'; end if;
   begin
-    update canon.ayahs set text_uthmani = 'changed' where surah_number = 114;
+    update canon.ayahs set text_arabic = 'changed' where surah_number = 114;
     raise exception 'FAIL: client changed canonical text';
   exception when insufficient_privilege then null; end;
 end $$;

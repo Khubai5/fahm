@@ -18,9 +18,6 @@ import hashlib
 import sys
 import unicodedata
 
-SOURCE_ID = "tanzil-uthmani"
-
-
 def q(s):
     return "'" + s.replace("'", "''") + "'"
 
@@ -53,6 +50,11 @@ def main():
     ap.add_argument("file")
     ap.add_argument("--surahs", help="comma-separated Surah numbers to import (default all)")
     ap.add_argument("--retrieved", default=None, help="date the file was downloaded, YYYY-MM-DD")
+    ap.add_argument("--script", choices=["uthmani", "simple"], default="uthmani")
+    ap.add_argument("--version", default=None, help="Tanzil version from the file's header, e.g. 1.1")
+    ap.add_argument("--strip-added-bismillah", action="store_true",
+                    help="remove the Bismillah that Tanzil's download option adds to the start of "
+                         "each Surah's first Ayah (exact match of 1:1 only); the rest stays verbatim")
     args = ap.parse_args()
 
     ayahs = parse(args.file)
@@ -61,17 +63,27 @@ def main():
     # again with the Bismillah option turned off.
     bismillah = ayahs.get((1, 1))
     if bismillah:
-        for (s, a), text in ayahs.items():
+        for (s, a), text in list(ayahs.items()):
             if a == 1 and s not in (1, 9) and text.startswith(bismillah):
-                sys.exit(f"{s}:1 starts with the Bismillah: download the text without the Bismillah option")
+                if not args.strip_added_bismillah:
+                    sys.exit(f"{s}:1 starts with the Bismillah: download the text without the "
+                             "Bismillah option, or pass --strip-added-bismillah")
+                ayahs[(s, a)] = text[len(bismillah):].lstrip(" ")
     wanted = sorted({s for s, _ in ayahs}) if not args.surahs else [int(x) for x in args.surahs.split(",")]
 
-    out = ["begin;"]
+    source_id = f"tanzil-{args.script}"
+    title = f"Tanzil Quran Text ({args.script.capitalize()}{', Version ' + args.version if args.version else ''})"
+    note = ("Tanzil Project, tanzil.net, Creative Commons Attribution 3.0. Verbatim copies allowed in any app "
+            "with the source credited and linked to tanzil.net; changing the text is not allowed."
+            + (" Imported with the download's added Bismillah removed from first Ayahs." if args.strip_added_bismillah else ""))
+    out = ["-- Derived from the Tanzil Quran Text. Copyright (C) 2007-2026 Tanzil Project.",
+           "-- License: Creative Commons Attribution 3.0. Verbatim copy; changing the text is not allowed.",
+           "-- Source: https://tanzil.net  (check updates at http://tanzil.net/updates/)",
+           "begin;"]
     out.append(
-        "insert into canon.sources (id, kind, title, url, licence_note, retrieved_at) values ("
-        f"{q(SOURCE_ID)}, 'quran_text', 'Tanzil Quran Text (Uthmani)', 'https://tanzil.net/download/', "
-        "'Verbatim copies allowed in any app with the source credited and linked; changing the text is not allowed.', "
-        f"{q(args.retrieved) if args.retrieved else 'null'}) on conflict (id) do nothing;"
+        "insert into canon.sources (id, kind, title, edition, url, licence_note, retrieved_at) values ("
+        f"{q(source_id)}, 'quran_text', {q(title)}, {q(args.version) if args.version else 'null'}, 'https://tanzil.net/download/', "
+        f"{q(note)}, {q(args.retrieved) if args.retrieved else 'null'}) on conflict (id) do nothing;"
     )
     for s in wanted:
         nums = sorted(a for (ss, a) in ayahs if ss == s)
@@ -85,8 +97,8 @@ def main():
             text = ayahs[(s, a)]
             digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
             out.append(
-                "insert into canon.ayahs (surah_number, ayah_number, text_uthmani, sha256, source_id) values "
-                f"({s}, {a}, {q(text)}, {q(digest)}, {q(SOURCE_ID)});"
+                "insert into canon.ayahs (surah_number, ayah_number, text_arabic, sha256, source_id) values "
+                f"({s}, {a}, {q(text)}, {q(digest)}, {q(source_id)});"
             )
             pos = 0
             for token in text.split():
@@ -95,7 +107,7 @@ def main():
                 pos += 1
                 out.append(
                     "insert into canon.words (id, surah_number, ayah_number, position, text_arabic, source_id) values "
-                    f"({q(f's{s}a{a}w{pos}')}, {s}, {a}, {pos}, {q(token)}, {q(SOURCE_ID)});"
+                    f"({q(f's{s}a{a}w{pos}')}, {s}, {a}, {pos}, {q(token)}, {q(source_id)});"
                 )
     out.append("commit;")
     print("\n".join(out))

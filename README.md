@@ -23,7 +23,9 @@ Planning documents: Stage 1 product plan and mascot brief (shared in the project
 | Mascot art | **Placeholder** drawn in code until approved illustrations arrive |
 | Streak, XP, daily goal progress, continue learning | **Placeholder** (M5) |
 | Progress, Friends, Leagues tabs; social sections on Home | **Not built yet** (later milestones) |
-| Canonical text tables, checksums, review status, Tanzil importer | Implemented (M4 part 1); **real text not imported yet** |
+| Canonical text tables, checksums, review status, Tanzil importer | Implemented (M4) |
+| An-Naas Arabic text (Tanzil Simple 1.1) and Urdu word meanings (Hafiz Nazar Ahmad) | Import files ready; **Urdu and Roman Urdu are drafts pending review** |
+| English word meanings (Quranic Arabic Corpus), grammar, pronunciation, audio | **Not imported yet** |
 | Bundle id `app.fahm` | **Placeholder**, change before store setup |
 
 ## Run it
@@ -42,9 +44,13 @@ Without these values the app shows a "not configured" screen.
 
 ## Importing Qur'an text (M4)
 
-1. Download the Tanzil Uthmani text ("Text (with aya numbers)") from https://tanzil.net/download/.
-2. `python3 tool/import_tanzil.py quran-uthmani.txt --surahs 114 --retrieved YYYY-MM-DD > import.sql`
-3. Run `import.sql` against the database with the service role. Every Ayah's checksum is re-checked by the database.
+Fahm uses the Tanzil Quran Text, Simple script, version 1.1 (chosen 14 Dec 2026).
+Ready-made imports live in `content/import/` (An-Naas so far): run them against the
+database with the service role, Tanzil text first, then word meanings.
+`supabase/tests/run_content.sh` checks they line up.
+
+To import more Surahs: `python3 tool/import_tanzil.py quran-simple.txt --script simple --version 1.1 --surahs 113 --retrieved YYYY-MM-DD [--strip-added-bismillah] > import.sql`.
+Every Ayah's checksum is re-checked by the database.
 
 Word grammar, pronunciation, meanings and translations start as `draft`. The app only sees `approved` rows, and a lesson opens only when every word of its Ayah is approved (`curriculum.refresh_content_ready`).
 

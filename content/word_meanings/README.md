@@ -6,7 +6,7 @@ Sources chosen by Khubaib on 14 Dec 2026:
 | --- | --- |
 | Arabic text | Tanzil Quran Text |
 | English word by word | Quranic Arabic Corpus (corpus.quran.com) |
-| Urdu word by word | Aasaan Tarjuman Quran Majeed, Hafiz Nazar Ahmad, Muslim Academy, Lahore (edition and year to be verified from the title page) |
+| Urdu word by word | Aasaan Urdu Tarjuma Quran Majeed, Hafiz Nazar Ahmad, Muslim Academy, 18/29 Muhammad Nagar, Lahore. Title page checked 14 Dec 2026 (digital copy); it shows no edition number or year. |
 
 Meanings are stored per word occurrence (Surah, Ayah, position), never per
 dictionary word, so each meaning keeps the sense it has in its own Ayah.
@@ -19,7 +19,7 @@ transcribed from a scanned page of the book supplied by Khubaib on 14 Dec 2026.
 - `meaning_ur_roman` was written by Claude. **Draft until approved by the reviewer.**
 - `arabic_reference` is only a reading aid copied from the page; the app's Arabic
   always comes from the Tanzil text in `canon.words`, matched by surah, ayah and position.
-- Edition and publisher of the printed book: **not yet recorded**.
+- Edition and year: not shown on the title page; recorded as unknown.
 - Publisher permission: to be obtained by Khubaib before publishing.
 
 Import with `tool/import_word_meanings.py`; rows load with status `draft`.

@@ -25,11 +25,11 @@ create table canon.surahs (
 create table canon.ayahs (
   surah_number smallint not null references canon.surahs (number),
   ayah_number  smallint not null check (ayah_number >= 1),
-  text_uthmani text not null,
-  sha256       text not null,                 -- of text_uthmani as imported
+  text_arabic text not null,
+  sha256       text not null,                 -- of text_arabic as imported
   source_id    text not null references canon.sources (id),
   primary key (surah_number, ayah_number),
-  check (sha256 = encode(sha256(convert_to(text_uthmani, 'UTF8')), 'hex'))
+  check (sha256 = encode(sha256(convert_to(text_arabic, 'UTF8')), 'hex'))
 );
 
 create table canon.words (
