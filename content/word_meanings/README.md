@@ -1,8 +1,19 @@
 # Word meanings
 
+Sources chosen by Khubaib on 14 Dec 2026:
+
+| Layer | Source |
+| --- | --- |
+| Arabic text | Tanzil Quran Text |
+| English word by word | Quranic Arabic Corpus (corpus.quran.com) |
+| Urdu word by word | Aasaan Tarjuman Quran Majeed, Hafiz Nazar Ahmad, Muslim Academy, Lahore (edition and year to be verified from the title page) |
+
+Meanings are stored per word occurrence (Surah, Ayah, position), never per
+dictionary word, so each meaning keeps the sense it has in its own Ayah.
+English and Urdu are separate rows linked to the same Arabic word.
+
 `s114_ur_hafiz_nazir_ahmad.csv`: Urdu word-by-word meanings for Surah An-Naas,
-transcribed from a printed page of Hafiz Nazir Ahmad's word-by-word Qur'an
-supplied by Khubaib on 14 Dec 2026.
+transcribed from a scanned page of the book supplied by Khubaib on 14 Dec 2026.
 
 - `meaning` (Urdu) is transcribed from the scan. **Draft until checked against the page.**
 - `meaning_ur_roman` was written by Claude. **Draft until approved by the reviewer.**

@@ -56,6 +56,14 @@ def main():
     args = ap.parse_args()
 
     ayahs = parse(args.file)
+    # Tanzil can add the Bismillah to the start of each Surah's first Ayah.
+    # That shifts every word position, so such files are refused: download
+    # again with the Bismillah option turned off.
+    bismillah = ayahs.get((1, 1))
+    if bismillah:
+        for (s, a), text in ayahs.items():
+            if a == 1 and s not in (1, 9) and text.startswith(bismillah):
+                sys.exit(f"{s}:1 starts with the Bismillah: download the text without the Bismillah option")
     wanted = sorted({s for s, _ in ayahs}) if not args.surahs else [int(x) for x in args.surahs.split(",")]
 
     out = ["begin;"]
