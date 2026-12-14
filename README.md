@@ -23,6 +23,7 @@ Planning documents: Stage 1 product plan and mascot brief (shared in the project
 | Mascot art | **Placeholder** drawn in code until approved illustrations arrive |
 | Streak, XP, daily goal progress, continue learning | **Placeholder** (M5) |
 | Progress, Friends, Leagues tabs; social sections on Home | **Not built yet** (later milestones) |
+| Canonical text tables, checksums, review status, Tanzil importer | Implemented (M4 part 1); **real text not imported yet** |
 | Bundle id `app.fahm` | **Placeholder**, change before store setup |
 
 ## Run it
@@ -38,6 +39,14 @@ flutter run --dart-define=SUPABASE_URL=https://YOUR-PROJECT.supabase.co --dart-d
 ```
 
 Without these values the app shows a "not configured" screen.
+
+## Importing Qur'an text (M4)
+
+1. Download the Tanzil Uthmani text ("Text (with aya numbers)") from https://tanzil.net/download/.
+2. `python3 tool/import_tanzil.py quran-uthmani.txt --surahs 114 --retrieved YYYY-MM-DD > import.sql`
+3. Run `import.sql` against the database with the service role. Every Ayah's checksum is re-checked by the database.
+
+Word grammar, pronunciation, meanings and translations start as `draft`. The app only sees `approved` rows, and a lesson opens only when every word of its Ayah is approved (`curriculum.refresh_content_ready`).
 
 ## Tests
 
