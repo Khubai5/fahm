@@ -23,6 +23,10 @@ Planning documents: Stage 1 product plan and mascot brief (shared in the project
 | Mascot art | **Placeholder** drawn in code until approved illustrations arrive |
 | Streak, XP, daily goal progress, continue learning | **Placeholder** (M5) |
 | Progress, Friends, Leagues tabs; social sections on Home | **Not built yet** (later milestones) |
+| Canonical text tables, checksums, review status, Tanzil importer | Implemented (M4) |
+| An-Naas Arabic text (Tanzil Simple 1.1) and Urdu word meanings (Hafiz Nazar Ahmad) | Import files ready; **Urdu and Roman Urdu are drafts pending review** |
+| An-Naas English meanings, grammar and transliteration (Quranic Arabic Corpus, from screenshots) | Import files ready; **drafts pending review**; root and lemma not yet recorded |
+| Audio | **Not built yet** |
 | Bundle id `app.fahm` | **Placeholder**, change before store setup |
 
 ## Run it
@@ -38,6 +42,18 @@ flutter run --dart-define=SUPABASE_URL=https://YOUR-PROJECT.supabase.co --dart-d
 ```
 
 Without these values the app shows a "not configured" screen.
+
+## Importing Qur'an text (M4)
+
+Fahm uses the Tanzil Quran Text, Simple script, version 1.1 (chosen 14 Dec 2026).
+Ready-made imports live in `content/import/` (An-Naas so far): run them against the
+database with the service role, Tanzil text first, then word meanings.
+`supabase/tests/run_content.sh` checks they line up.
+
+To import more Surahs: `python3 tool/import_tanzil.py quran-simple.txt --script simple --version 1.1 --surahs 113 --retrieved YYYY-MM-DD [--strip-added-bismillah] > import.sql`.
+Every Ayah's checksum is re-checked by the database.
+
+Word grammar, pronunciation, meanings and translations start as `draft`. The app only sees `approved` rows, and a lesson opens only when every word of its Ayah is approved (`curriculum.refresh_content_ready`).
 
 ## Tests
 

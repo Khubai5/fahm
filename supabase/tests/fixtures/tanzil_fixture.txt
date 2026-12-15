@@ -1,0 +1,3 @@
+# TEST FIXTURE ONLY, for the throwaway test database. Placeholder words, NOT Qur'an text. Never import into Supabase.
+114|1|alpha beta gamma
+114|2|delta ۚ epsilon
