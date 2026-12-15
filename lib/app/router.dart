@@ -5,6 +5,7 @@ import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/common/status_screens.dart';
 import '../features/home/shell.dart';
+import '../features/lesson/lesson_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 
 /// Registration is mandatory: there is no route into the app without a
@@ -24,7 +25,9 @@ GoRouter buildRouter(AppSession session) => GoRouter(
       case SessionStatus.needsProfile:
         return loc == '/onboarding' ? null : '/onboarding';
       case SessionStatus.ready:
-        return loc.startsWith('/app') ? null : '/app/home';
+        return loc.startsWith('/app') || loc.startsWith('/lesson')
+            ? null
+            : '/app/home';
     }
   },
   routes: [
@@ -46,5 +49,10 @@ GoRouter buildRouter(AppSession session) => GoRouter(
     ),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
     appShellRoute,
+    GoRoute(
+      path: '/lesson/:id',
+      builder: (_, state) =>
+          LessonScreen(lessonId: state.pathParameters['id']!),
+    ),
   ],
 );

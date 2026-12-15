@@ -19,21 +19,23 @@ Planning documents: Stage 1 product plan and mascot brief (shared in the project
 | My Path: six-track switcher; Track 1 winding path with units, done / current / locked lessons, treasure chests, milestones and the mascot beside the current lesson | Implemented (M3) |
 | Track 1 path data: Juz 30 from Surah 114 downward; only An-Naas (114) and Al-Falaq (113) seeded so far | Implemented; more Surahs arrive with the content import (M4) |
 | Paths for Tracks 2 to 6 | **Not built yet**: shows a labelled empty state until their lessons exist |
-| Lesson player, opening chests | **Not built yet** (M5, Stage 9); the Start button is disabled |
+| Lesson player for An-Naas: Ayah intro, word cards (Arabic, transliteration, English, Urdu with Roman Urdu, grammar), English and Urdu choice questions, match pairs, arrange the Ayah, results | Implemented (M5); Start opens a lesson only when all its word content is approved |
+| Opening chests | **Not built yet** (Stage 9) |
 | Mascot art | **Placeholder** drawn in code until approved illustrations arrive |
-| Streak, XP, daily goal progress, continue learning | **Placeholder** (M5) |
+| Streak, XP and daily goal progress, worked out on the server in the user's own time zone; wrong words go to a revision queue | Implemented (M5) |
+| XP amounts (10 first time, 5 repeat, once per lesson per day) and the 50% score a streak day needs | **Placeholder values** in `game.config` until decision D14 is approved |
 | Progress, Friends, Leagues tabs; social sections on Home | **Not built yet** (later milestones) |
 | Canonical text tables, checksums, review status, Tanzil importer | Implemented (M4) |
-| An-Naas Arabic text (Tanzil Simple 1.1) and Urdu word meanings (Hafiz Nazar Ahmad) | Import files ready; **Urdu and Roman Urdu are drafts pending review** |
-| An-Naas English meanings, grammar and transliteration (Quranic Arabic Corpus, from screenshots) | Import files ready; **drafts pending review**; root and lemma not yet recorded |
-| Audio | **Not built yet** |
+| An-Naas Arabic text (Tanzil Simple 1.1) and Urdu word meanings (Hafiz Nazar Ahmad) | Imported; Urdu and Roman Urdu approved by Khubaib on 2026-12-15 |
+| An-Naas English meanings, grammar and transliteration (Quranic Arabic Corpus, from screenshots) | Imported; approved by Khubaib on 2026-12-15; root and lemma not yet recorded |
+| Audio | **Not built yet**: word cards show a disabled "Audio coming soon" button |
 | Bundle id `app.fahm` | **Placeholder**, change before store setup |
 
 ## Run it
 
 1. Create a Supabase project.
 2. Apply `supabase/migrations/*.sql` in order (Supabase CLI `supabase db push`, or the SQL editor).
-3. In the Supabase dashboard API settings, add `app` and `curriculum` to the exposed schemas.
+3. In the Supabase dashboard API settings, add `app`, `curriculum` and `canon` to the exposed schemas.
 4. In Auth settings, add `app.fahm://login-callback` as a redirect URL. Enable Google and Apple providers when their credentials are ready.
 5. Run the app with your project's URL and publishable key (never commit them):
 

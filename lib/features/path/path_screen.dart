@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
@@ -263,8 +264,12 @@ class _LessonSheet extends StatelessWidget {
           ],
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: color),
-            // The lesson player arrives in M5; until then the button is disabled.
-            onPressed: null,
+            onPressed: node.contentReady && node.lessonId != null
+                ? () {
+                    Navigator.pop(context);
+                    context.go('/lesson/${node.lessonId}');
+                  }
+                : null,
             child: T(state == NodeState.done ? S.review : S.start),
           ),
         ],

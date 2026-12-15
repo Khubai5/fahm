@@ -175,6 +175,78 @@ class S {
   );
   static const milestone = Tr('Milestone', 'سنگِ میل', 'Sang-e-meel');
 
+  // Lesson player
+  static const lessonIntro = Tr('Today\'s Ayah', 'آج کی آیت', 'Aaj ki Ayat');
+  static const arabicSource = Tr(
+    'Arabic text: Tanzil Project (tanzil.net)',
+    'عربی متن: تنزیل پروجیکٹ (tanzil.net)',
+    'Arabi matn: Tanzil Project (tanzil.net)',
+  );
+  static const wordCard = Tr('Word', 'لفظ', 'Lafz');
+  static const englishMeaning = Tr(
+    'English meaning',
+    'انگریزی معنی',
+    'Angrezi maani',
+  );
+  static const urduMeaning = Tr('Urdu meaning', 'اردو معنی', 'Urdu maani');
+  static const grammar = Tr('Grammar', 'قواعد', 'Qawaid');
+  static const pronunciation = Tr('Pronunciation', 'تلفظ', 'Talaffuz');
+  static const audioPending = Tr(
+    'Audio coming soon',
+    'آڈیو جلد آئے گی',
+    'Audio jald aaye gi',
+  );
+  static const continueBtn = Tr('Continue', 'جاری رکھیں', 'Jaari rakhein');
+  static const check = Tr('Check', 'جانچیں', 'Jaanchein');
+  static const correct = Tr('Correct!', 'درست!', 'Durust!');
+  static const notQuite = Tr(
+    'Not quite. The answer is:',
+    'درست نہیں۔ صحیح جواب:',
+    'Durust nahin. Sahih jawab:',
+  );
+  static const whatMeansEn = Tr(
+    'What does this word mean?',
+    'اس لفظ کا مطلب کیا ہے؟',
+    'Is lafz ka matlab kya hai?',
+  );
+  static const whatMeansUr = Tr(
+    'Choose the Urdu meaning',
+    'اردو معنی منتخب کریں',
+    'Urdu maani muntakhib karein',
+  );
+  static const matchPairs = Tr(
+    'Match each word to its meaning',
+    'ہر لفظ کو اس کے معنی سے ملائیں',
+    'Har lafz ko us ke maani se milaein',
+  );
+  static const arrangeWords = Tr(
+    'Put the words of the Ayah in order',
+    'آیت کے الفاظ ترتیب سے رکھیں',
+    'Ayat ke alfaz tarteeb se rakhein',
+  );
+  static const lessonComplete = Tr(
+    'Lesson complete',
+    'سبق مکمل',
+    'Sabaq mukammal',
+  );
+  static const score = Tr('Score', 'اسکور', 'Score');
+  static const xpEarned = Tr('XP earned', 'حاصل شدہ XP', 'Hasil shuda XP');
+  static const streakUp = Tr(
+    'Your streak grew!',
+    'آپ کا تسلسل بڑھ گیا!',
+    'Aap ka tasalsul barh gaya!',
+  );
+  static const reset = Tr(
+    'Start again',
+    'دوبارہ شروع کریں',
+    'Dobara shuru karein',
+  );
+  static const wordSources = Tr(
+    'Word meanings: Quranic Arabic Corpus (English); Hafiz Nazar Ahmad, Aasaan Urdu Tarjuma (Urdu)',
+    'الفاظ کے معنی: قرآنک عربک کارپس (انگریزی)؛ حافظ نذر احمد، آسان اردو ترجمہ (اردو)',
+    'Alfaz ke maani: Quranic Arabic Corpus (Angrezi); Hafiz Nazar Ahmad, Aasaan Urdu Tarjuma (Urdu)',
+  );
+
   /// Every string, for the Roman Urdu completeness test.
   static const all = <Tr>[
     appName,
