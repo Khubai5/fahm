@@ -13,7 +13,7 @@ psql=(psql -h "$tmp" -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
 "${psql[@]}" -f "$here/00_local_shim.sql"
 for f in "$root"/supabase/migrations/*.sql; do "${psql[@]}" -f "$f"; done
 for f in "$root"/content/import/*tanzil*.sql; do "${psql[@]}" -f "$f"; done
-for f in "$root"/content/import/*meanings*.sql; do "${psql[@]}" -f "$f"; done
+for f in "$root"/content/import/*meanings*.sql "$root"/content/import/*grammar*.sql; do "${psql[@]}" -f "$f"; done
 "${psql[@]}" <<'SQL'
 do $$ begin
   if (select ayah_count from canon.surahs where number = 114) <> 6 then raise exception 'FAIL: An-Naas should have 6 Ayahs'; end if;
@@ -23,8 +23,19 @@ do $$ begin
              and not exists (select 1 from canon.word_meanings m where m.word_id = w.id and m.language = 'ur')) then
     raise exception 'FAIL: An-Naas word without Urdu meaning';
   end if;
+  if exists (select 1 from canon.words w where w.surah_number = 114 and (
+       not exists (select 1 from canon.word_meanings m where m.word_id = w.id and m.language = 'en')
+    or not exists (select 1 from canon.word_grammar g where g.word_id = w.id)
+    or not exists (select 1 from canon.word_pronunciations p where p.word_id = w.id))) then
+    raise exception 'FAIL: An-Naas word missing English, grammar or pronunciation';
+  end if;
   if exists (select 1 from canon.word_meanings where status <> 'draft') then raise exception 'FAIL: imports must be draft'; end if;
   if curriculum.refresh_content_ready('t1-s114-a1') then raise exception 'FAIL: lesson must stay closed until review'; end if;
+  -- After review approves everything, the first lesson opens.
+  update canon.word_meanings set status = 'approved';
+  update canon.word_grammar set status = 'approved';
+  update canon.word_pronunciations set status = 'approved';
+  if not curriculum.refresh_content_ready('t1-s114-a1') then raise exception 'FAIL: lesson should open once approved'; end if;
 end $$;
 select 'CONTENT IMPORT CHECKS PASSED' as result;
 SQL

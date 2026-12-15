@@ -25,7 +25,8 @@ Planning documents: Stage 1 product plan and mascot brief (shared in the project
 | Progress, Friends, Leagues tabs; social sections on Home | **Not built yet** (later milestones) |
 | Canonical text tables, checksums, review status, Tanzil importer | Implemented (M4) |
 | An-Naas Arabic text (Tanzil Simple 1.1) and Urdu word meanings (Hafiz Nazar Ahmad) | Import files ready; **Urdu and Roman Urdu are drafts pending review** |
-| English word meanings (Quranic Arabic Corpus), grammar, pronunciation, audio | **Not imported yet** |
+| An-Naas English meanings, grammar and transliteration (Quranic Arabic Corpus, from screenshots) | Import files ready; **drafts pending review**; root and lemma not yet recorded |
+| Audio | **Not built yet** |
 | Bundle id `app.fahm` | **Placeholder**, change before store setup |
 
 ## Run it
