@@ -10,6 +10,7 @@ import '../../core/i18n/strings.dart';
 import '../../core/widgets/t.dart';
 import '../mascot/mascot_view.dart';
 import '../path/path_repository.dart';
+import 'audio.dart';
 import 'exercises.dart';
 import 'lesson_models.dart';
 import 'lesson_repository.dart';
@@ -136,12 +137,16 @@ class _LessonFlowState extends ConsumerState<LessonFlow> {
   @override
   Widget build(BuildContext context) {
     final c = widget.content;
+    final audio = ref.watch(surahAudioProvider(c.surah));
     Widget body;
     if (_step == 0) {
-      body = _Intro(content: c, onNext: _next);
+      body = _Intro(content: c, audio: audio, onNext: _next);
     } else if (_step <= _wordCount) {
+      final word = c.words[_step - 1];
       body = _WordCard(
-        word: c.words[_step - 1],
+        word: word,
+        audioUrl: audio.value?.wordUrl(c.ayah, word.position, c.words.length),
+        audioLoading: audio.isLoading,
         onNext: _next,
         key: ValueKey(_step),
       );
@@ -190,12 +195,17 @@ class _LessonFlowState extends ConsumerState<LessonFlow> {
   }
 }
 
-class _Intro extends StatelessWidget {
-  const _Intro({required this.content, required this.onNext});
+class _Intro extends ConsumerWidget {
+  const _Intro({
+    required this.content,
+    required this.audio,
+    required this.onNext,
+  });
   final LessonContent content;
+  final AsyncValue<SurahAudio> audio;
   final VoidCallback onNext;
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       T(S.lessonIntro, style: Theme.of(context).textTheme.titleLarge),
@@ -215,6 +225,23 @@ class _Intro extends StatelessWidget {
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
+      const SizedBox(height: 16),
+      Center(
+        child: AudioButton(
+          key: const Key('ayah-audio'),
+          url: audio.value?.ayahUrls[content.ayah],
+          loading: audio.isLoading,
+          label: S.listenAyah,
+        ),
+      ),
+      if (audio.value?.reciter case final String reciter) ...[
+        const SizedBox(height: 4),
+        Text(
+          '${ref.tr(S.recitation)}: $reciter · Quran Foundation',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
       const Spacer(),
       FilledButton(
         key: const Key('lesson-next'),
@@ -226,8 +253,16 @@ class _Intro extends StatelessWidget {
 }
 
 class _WordCard extends StatelessWidget {
-  const _WordCard({super.key, required this.word, required this.onNext});
+  const _WordCard({
+    super.key,
+    required this.word,
+    required this.audioUrl,
+    required this.audioLoading,
+    required this.onNext,
+  });
   final LessonWord word;
+  final String? audioUrl;
+  final bool audioLoading;
   final VoidCallback onNext;
 
   Widget _row(BuildContext context, Tr label, Widget value) => Padding(
@@ -256,10 +291,11 @@ class _WordCard extends StatelessWidget {
               ),
             ),
             Center(
-              child: OutlinedButton.icon(
-                onPressed: null, // Audio streaming arrives with the Quran Foundation credentials.
-                icon: const Icon(Icons.volume_up_rounded),
-                label: const T(S.audioPending),
+              child: AudioButton(
+                key: const Key('word-audio'),
+                url: audioUrl,
+                loading: audioLoading,
+                label: S.listenWord,
               ),
             ),
             const SizedBox(height: 12),

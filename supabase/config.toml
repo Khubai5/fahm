@@ -1,0 +1,6 @@
+# Minimal Supabase CLI config, used to deploy Edge Functions.
+project_id = "fahm"
+
+[functions.qf-audio]
+# Signed-in users only: Supabase rejects calls without a valid user JWT.
+verify_jwt = true

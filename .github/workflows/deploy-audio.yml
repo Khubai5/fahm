@@ -1,0 +1,45 @@
+name: Deploy audio function
+# Run by hand from the Actions tab. Copies the Quran Foundation secrets from
+# this repository into the Supabase project and deploys qf-audio.
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      QF_CLIENT_ID: ${{ secrets.QF_CLIENT_ID }}
+      QF_CLIENT_SECRET: ${{ secrets.QF_CLIENT_SECRET }}
+      QF_RECITATION_ID: ${{ vars.QF_RECITATION_ID || '7' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets are present
+        run: |
+          missing=""
+          for v in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF QF_CLIENT_ID QF_CLIENT_SECRET; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "Missing repository secrets:$missing"; exit 1; fi
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Live audio check before deploying
+        run: deno run --allow-net --allow-env tool/qf_audio_smoke.ts 114 4,2,2,4,5,3
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Set function secrets
+        run: |
+          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
+            QF_CLIENT_ID="$QF_CLIENT_ID" QF_CLIENT_SECRET="$QF_CLIENT_SECRET" \
+            QF_ENV=production QF_RECITATION_ID="$QF_RECITATION_ID"
+      - name: Deploy qf-audio
+        run: supabase functions deploy qf-audio --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Deployed and closed to signed-out callers
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            "https://$SUPABASE_PROJECT_REF.supabase.co/functions/v1/qf-audio" \
+            -H 'Content-Type: application/json' -d '{"surah":114}')
+          echo "Signed-out call returned $code"
+          [ "$code" = "401" ]

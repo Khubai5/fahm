@@ -191,11 +191,14 @@ class S {
   static const urduMeaning = Tr('Urdu meaning', 'اردو معنی', 'Urdu maani');
   static const grammar = Tr('Grammar', 'قواعد', 'Qawaid');
   static const pronunciation = Tr('Pronunciation', 'تلفظ', 'Talaffuz');
-  static const audioPending = Tr(
-    'Audio coming soon',
-    'آڈیو جلد آئے گی',
-    'Audio jald aaye gi',
+  static const audioUnavailable = Tr(
+    'Audio unavailable right now',
+    'آڈیو ابھی دستیاب نہیں',
+    'Audio abhi dastiyab nahin',
   );
+  static const listenAyah = Tr('Listen to the Ayah', 'آیت سنیں', 'Ayat sunein');
+  static const listenWord = Tr('Listen', 'سنیں', 'Sunein');
+  static const recitation = Tr('Recitation', 'تلاوت', 'Tilawat');
   static const continueBtn = Tr('Continue', 'جاری رکھیں', 'Jaari rakhein');
   static const check = Tr('Check', 'جانچیں', 'Jaanchein');
   static const correct = Tr('Correct!', 'درست!', 'Durust!');
@@ -306,6 +309,10 @@ class S {
     chest,
     chestReady,
     milestone,
+    audioUnavailable,
+    listenAyah,
+    listenWord,
+    recitation,
   ];
 }
 
