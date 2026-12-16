@@ -19,7 +19,7 @@ Planning documents: Stage 1 product plan and mascot brief (shared in the project
 | My Path: six-track switcher; Track 1 winding path with units, done / current / locked lessons, treasure chests, milestones and the mascot beside the current lesson | Implemented (M3) |
 | Track 1 path data: Juz 30 from Surah 114 downward; only An-Naas (114) and Al-Falaq (113) seeded so far | Implemented; more Surahs arrive with the content import (M4) |
 | Paths for Tracks 2 to 6 | **Not built yet**: shows a labelled empty state until their lessons exist |
-| Lesson player for An-Naas: Ayah intro, word cards (Arabic, transliteration, English, Urdu with Roman Urdu, grammar), English and Urdu choice questions, match pairs, arrange the Ayah, results | Implemented (M5); Start opens a lesson only when all its word content is approved |
+| Lesson player for all six An-Naas Ayahs: Ayah intro, word cards (Arabic, transliteration, English, Urdu with Roman Urdu, grammar), English and Urdu choice questions, match pairs, arrange the Ayah, results. Wrong options come from the whole Surah, and short Ayahs bring back earlier words in the matching round | Implemented (M5); Start opens a lesson only when all its word content is approved |
 | Opening chests | **Not built yet** (Stage 9) |
 | Mascot art | **Placeholder** drawn in code until approved illustrations arrive |
 | Streak, XP and daily goal progress, worked out on the server in the user's own time zone; wrong words go to a revision queue | Implemented (M5) |

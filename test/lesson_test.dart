@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:fahm/features/lesson/exercises.dart';
@@ -25,6 +26,44 @@ final words = [
   w(3, 'in (the) Lord', 'رب کی', 'Rab ki'),
   w(4, '(of) mankind', 'انسانوں کے', 'insanon ke'),
 ];
+
+/// The real, approved An-Naas meanings from the import CSVs.
+List<LessonWord> anNaas() {
+  List<List<String>> rows(String path) {
+    final lines = File(path).readAsLinesSync().skip(1);
+    final cell = RegExp(r'("(?:[^"]|"")*"|[^,]*)(?:,|$)');
+    return [
+      for (final l in lines.where((l) => l.trim().isNotEmpty))
+        [
+          for (final m in cell.allMatches(l).take(7))
+            m.group(1)!.startsWith('"')
+                ? m
+                      .group(1)!
+                      .substring(1, m.group(1)!.length - 1)
+                      .replaceAll('""', '"')
+                : m.group(1)!,
+        ],
+    ];
+  }
+
+  final en = rows('content/word_meanings/s114_en_corpus.csv');
+  final ur = rows('content/word_meanings/s114_ur_hafiz_nazir_ahmad.csv');
+  return [
+    for (var i = 0; i < en.length; i++)
+      LessonWord(
+        id: 's114a${en[i][1]}w${en[i][2]}',
+        ayah: int.parse(en[i][1]),
+        position: int.parse(en[i][2]),
+        arabic: en[i][3],
+        transliteration: '',
+        english: en[i][5],
+        urdu: ur[i][5],
+        urduRoman: ur[i][6],
+        wordClass: 'N',
+        features: '',
+      ),
+  ];
+}
 
 void main() {
   test('displayGloss trims Corpus punctuation for display only', () {
@@ -60,6 +99,56 @@ void main() {
         a.shuffled.map((x) => x.id).toList(),
         isNot(words.map((x) => x.id).toList()),
       );
+    }
+  });
+
+  test('every An-Naas Ayah gets full questions, even two-word Ayahs', () {
+    final surah = anNaas();
+    expect(surah.length, 20);
+    for (var ayah = 1; ayah <= 6; ayah++) {
+      final words = [
+        for (final w in surah)
+          if (w.ayah == ayah) w,
+      ];
+      final review = [
+        for (final w in surah)
+          if (w.ayah < ayah) w,
+      ];
+      for (var seed = 0; seed < 100; seed++) {
+        final ex = buildExercises(
+          words,
+          pool: surah,
+          review: review,
+          random: Random(seed),
+        );
+        for (final c in ex.whereType<ChoiceExercise>()) {
+          expect(c.options.length, 4, reason: 'ayah $ayah');
+          expect(c.options.toSet().length, 4);
+          expect(
+            c.options[c.answer],
+            c.urdu ? urduDisplay(c.word) : displayGloss(c.word.english),
+          );
+        }
+        final m = ex.whereType<MatchExercise>().single;
+        expect(
+          m.words.length,
+          greaterThanOrEqualTo(min(4, words.length + review.length)),
+        );
+        expect(m.words.map((w) => w.arabic).toSet().length, m.words.length);
+        expect(
+          m.words.map((w) => displayGloss(w.english)).toSet().length,
+          m.words.length,
+        );
+        for (final w in m.words) {
+          expect(w.ayah, lessThanOrEqualTo(ayah), reason: 'no unseen words');
+        }
+        final a = ex.whereType<ArrangeExercise>().single;
+        expect(a.correct, words);
+        expect(
+          a.shuffled.map((x) => x.id).toList(),
+          isNot(words.map((x) => x.id).toList()),
+        );
+      }
     }
   });
 
