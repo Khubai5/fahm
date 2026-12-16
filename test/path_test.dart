@@ -6,8 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _t = Tr('x', 'x', 'x');
-PathNode _lesson(String id) =>
-    PathNode(id: 'n-$id', unitId: 'u', kind: NodeKind.lesson, lessonId: id, lessonTitle: _t);
+PathNode _lesson(String id) => PathNode(
+  id: 'n-$id',
+  unitId: 'u',
+  kind: NodeKind.lesson,
+  lessonId: id,
+  lessonTitle: _t,
+);
 const _chest = PathNode(id: 'chest', unitId: 'u', kind: NodeKind.chest);
 
 void main() {
@@ -29,11 +34,14 @@ void main() {
     expect(s['n-a3'], NodeState.current);
   });
 
-  test('a lesson completed out of order stays locked behind the current one', () {
-    final s = computeNodeStates(nodes, {'a3'});
-    expect(s['n-a1'], NodeState.current);
-    expect(s['n-a3'], NodeState.locked);
-  });
+  test(
+    'a lesson completed out of order stays locked behind the current one',
+    () {
+      final s = computeNodeStates(nodes, {'a3'});
+      expect(s['n-a1'], NodeState.current);
+      expect(s['n-a3'], NodeState.locked);
+    },
+  );
 
   test('path winds left and right, never a straight line', () {
     const layout = WindingLayout(width: 400);
@@ -45,14 +53,22 @@ void main() {
 
   testWidgets('node icons show done, current and locked', (tester) async {
     Widget node(NodeState s) => PathNodeButton(
-        node: _lesson('a1'), state: s, color: Colors.green, onTap: () {});
-    await tester.pumpWidget(MaterialApp(
-      home: Column(children: [
-        node(NodeState.done),
-        node(NodeState.current),
-        node(NodeState.locked),
-      ]),
-    ));
+      node: _lesson('a1'),
+      state: s,
+      color: Colors.green,
+      onTap: () {},
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Column(
+          children: [
+            node(NodeState.done),
+            node(NodeState.current),
+            node(NodeState.locked),
+          ],
+        ),
+      ),
+    );
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
     expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
     expect(find.byIcon(Icons.lock_rounded), findsOneWidget);

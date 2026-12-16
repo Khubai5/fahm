@@ -9,11 +9,12 @@ import '../../core/widgets/placeholder_badge.dart';
 import '../../core/widgets/t.dart';
 import '../mascot/mascot_view.dart';
 import '../path/path_repository.dart';
+import '../lesson/lesson_repository.dart';
 import 'tracks_repository.dart';
 
-/// Main dashboard. Profile, mascot, tracks and Continue learning are live.
-/// Streak, XP and the social sections are labelled placeholders until
-/// their milestones (M5, Stage 8 and 9).
+/// Main dashboard. Profile, mascot, streak, XP, tracks and Continue learning
+/// are live. The social sections are labelled placeholders until their
+/// stages (8 and 9).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -21,6 +22,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(sessionProvider).profile!;
     final tracks = ref.watch(tracksProvider);
+    final stats = ref.watch(myStatsProvider).value;
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -75,25 +77,24 @@ class HomeScreen extends ConsumerWidget {
                               _Stat(
                                 icon: Icons.local_fire_department,
                                 color: Colors.deepOrange,
-                                value: '0',
+                                value: '${stats?.streakDays ?? 0}',
                                 label: S.streak,
                               ),
                               _Stat(
                                 icon: Icons.bolt,
                                 color: FahmColors.gold,
-                                value: '0',
+                                value: '${stats?.totalXp ?? 0}',
                                 label: null,
                               ),
                               _Stat(
                                 icon: Icons.flag,
                                 color: FahmColors.emerald,
-                                value: '0/${profile.dailyGoalXp}',
+                                value:
+                                    '${stats?.todayXp ?? 0}/${profile.dailyGoalXp}',
                                 label: S.dailyGoal,
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          const PlaceholderBadge(),
                         ],
                       ),
                     ),
