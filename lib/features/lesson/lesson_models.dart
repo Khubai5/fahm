@@ -2,6 +2,7 @@
 class LessonWord {
   const LessonWord({
     required this.id,
+    this.ayah = 0,
     required this.position,
     required this.arabic,
     required this.transliteration,
@@ -13,6 +14,7 @@ class LessonWord {
   });
 
   final String id;
+  final int ayah;
   final int position;
   final String arabic;
   final String transliteration;
@@ -30,6 +32,7 @@ class LessonWord {
     final pron = r['word_pronunciations'] as Map<String, dynamic>;
     return LessonWord(
       id: r['id'] as String,
+      ayah: (r['ayah_number'] as int?) ?? 0,
       position: r['position'] as int,
       arabic: r['text_arabic'] as String,
       transliteration: pron['transliteration'] as String,
@@ -49,13 +52,26 @@ class LessonContent {
     required this.ayah,
     required this.ayahText,
     required this.words,
+    this.surahWords = const [],
   });
 
   final String lessonId;
   final int surah;
   final int ayah;
   final String ayahText;
+
+  /// The words of this lesson's Ayah, in order.
   final List<LessonWord> words;
+
+  /// Every approved word of the Surah: wrong options come from here, and
+  /// words of earlier Ayahs come back for review in short lessons.
+  final List<LessonWord> surahWords;
+
+  List<LessonWord> get pool => surahWords.isEmpty ? words : surahWords;
+  List<LessonWord> get reviewWords => [
+    for (final w in surahWords)
+      if (w.ayah < ayah) w,
+  ];
 }
 
 class CompletionResult {

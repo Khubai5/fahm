@@ -18,20 +18,27 @@ final lessonContentProvider =
       final rows = await canon
           .from('words')
           .select(
-            'id, position, text_arabic, '
+            'id, ayah_number, position, text_arabic, '
             'word_meanings(language, meaning, meaning_ur_roman), '
             'word_grammar(word_class, features), '
             'word_pronunciations(transliteration)',
           )
           .eq('surah_number', key.surah)
-          .eq('ayah_number', key.ayah)
+          .order('ayah_number')
           .order('position');
+      // Only approved words are readable, so the whole Surah's list is safe
+      // to use for wrong options and review.
+      final all = [for (final r in rows) LessonWord.fromRow(r)];
       return LessonContent(
         lessonId: key.lessonId,
         surah: key.surah,
         ayah: key.ayah,
         ayahText: ayah['text_arabic'] as String,
-        words: [for (final r in rows) LessonWord.fromRow(r)],
+        words: [
+          for (final w in all)
+            if (w.ayah == key.ayah) w,
+        ],
+        surahWords: all,
       );
     });
 

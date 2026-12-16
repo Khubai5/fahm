@@ -77,6 +77,8 @@ class LessonFlow extends ConsumerStatefulWidget {
 class _LessonFlowState extends ConsumerState<LessonFlow> {
   late final List<Exercise> _exercises = buildExercises(
     widget.content.words,
+    pool: widget.content.pool,
+    review: widget.content.reviewWords,
     random: widget.random,
   );
   late final String _requestId = _newRequestId();
