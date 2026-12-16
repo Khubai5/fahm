@@ -2,7 +2,7 @@
 // Quran Foundation audio. Needs QF_CLIENT_ID and QF_CLIENT_SECRET in the
 // environment; optional QF_ENV, QF_SCOPE, QF_RECITATION_ID.
 //   deno run --allow-net --allow-env tool/qf_audio_smoke.ts [surah] [expected word counts]
-import { QfClient, QfEnv, surahAudio } from "../supabase/functions/_shared/qf.ts";
+import { QfClient, QfEnv, QfError, surahAudio } from "../supabase/functions/_shared/qf.ts";
 
 const surah = Number(Deno.args[0] ?? "114");
 // Word counts per Ayah in Fahm's imported An-Naas text (Tanzil Simple 1.1).
@@ -44,10 +44,35 @@ for (const a of data.ayahs) {
   }
   const ok = !ayahProblem && wordProblems.length === 0;
   if (!ok) failures++;
+  console.log(`     ${a.url}`);
   console.log(
     `${ok ? "PASS" : "FAIL"} ${a.verse_key} ayah audio ${ayahProblem ?? "plays"}; ` +
       `${a.words.length} word clips ${wordProblems.length ? wordProblems.join(", ") : "play"}`,
   );
+}
+// Error handling: a wrong secret must be refused cleanly, without the
+// response body (which could echo request details) reaching the log.
+try {
+  await new QfClient({
+    clientId: Deno.env.get("QF_CLIENT_ID") ?? "",
+    clientSecret: "deliberately-wrong",
+    env: (Deno.env.get("QF_ENV") as QfEnv | undefined) ?? "production",
+    scope: Deno.env.get("QF_SCOPE") || undefined,
+  }).accessToken();
+  console.log("FAIL a wrong secret was accepted");
+  failures++;
+} catch (e) {
+  const ok = e instanceof QfError && (e.status === 400 || e.status === 401);
+  if (!ok) failures++;
+  console.log(`${ok ? "PASS" : "FAIL"} wrong secret refused: ${e instanceof Error ? e.message : e}`);
+}
+// A missing Ayah audio file must be reported, not played.
+const missing = await playable("https://verses.quran.foundation/does-not-exist/000000.mp3");
+if (missing) {
+  console.log(`PASS missing file detected: ${missing}`);
+} else {
+  console.log("FAIL a missing file looked playable");
+  failures++;
 }
 if (failures) {
   console.log(`${failures} problem(s)`);
