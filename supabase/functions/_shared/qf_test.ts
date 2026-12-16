@@ -80,3 +80,29 @@ Deno.test("missing credentials fail before any network call", () => {
   }
   eq(threw, true);
 });
+
+Deno.test("Basic auth form-encodes, then falls back to client_secret_post", async () => {
+  const seen: { auth?: string; body: string }[] = [];
+  const fake = (async (_u: string | URL, init?: RequestInit) => {
+    const h = (init?.headers ?? {}) as Record<string, string>;
+    seen.push({ auth: h.Authorization, body: String(init?.body) });
+    if (h.Authorization) return Response.json({ error: "invalid_client" }, { status: 401 });
+    return Response.json({ access_token: "t", expires_in: 3600 });
+  }) as typeof fetch;
+  const c = new QfClient({ clientId: " a b ", clientSecret: "s:+/~\n", fetch: fake });
+  eq(await c.accessToken(), "t");
+  eq(seen[0].auth, `Basic ${btoa("a+b:s%3A%2B%2F~")}`);
+  const post = new URLSearchParams(seen[1].body);
+  eq([post.get("client_id"), post.get("client_secret")], ["a b", "s:+/~"]);
+});
+
+Deno.test("token errors keep only the OAuth error code", async () => {
+  const fake = (async () =>
+    Response.json({ error: "invalid_client", error_description: "secret-ish detail" }, { status: 401 })) as typeof fetch;
+  try {
+    await new QfClient({ clientId: "a", clientSecret: "b", fetch: fake }).accessToken();
+    throw new Error("should fail");
+  } catch (e) {
+    eq((e as Error).message, "token request failed (401 invalid_client)");
+  }
+});

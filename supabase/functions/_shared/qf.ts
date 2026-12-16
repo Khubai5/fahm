@@ -66,21 +66,47 @@ export class QfClient {
   /** Client-credentials token, cached until a minute before it expires. */
   async accessToken(): Promise<string> {
     if (this.token && this.now() < this.expiresAt) return this.token;
-    const basic = btoa(`${this.cfg.clientId}:${this.cfg.clientSecret}`);
-    const res = await this.fetchFn(`${this.hosts.oauth}/oauth2/token`, {
+    const id = this.cfg.clientId.trim();
+    const secret = this.cfg.clientSecret.trim();
+    const form = {
+      grant_type: "client_credentials",
+      scope: this.cfg.scope ?? DEFAULT_SCOPE,
+    };
+    // RFC 6749 2.3.1: form-encode id and secret before Basic encoding.
+    const enc = (v: string) =>
+      encodeURIComponent(v).replace(/%20/g, "+");
+    let res = await this.fetchFn(`${this.hosts.oauth}/oauth2/token`, {
       method: "POST",
       headers: {
-        Authorization: `Basic ${basic}`,
+        Authorization: `Basic ${btoa(`${enc(id)}:${enc(secret)}`)}`,
         "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: new URLSearchParams({
-        grant_type: "client_credentials",
-        scope: this.cfg.scope ?? DEFAULT_SCOPE,
-      }).toString(),
+      body: new URLSearchParams(form).toString(),
     });
+    if (res.status === 401) {
+      // Some clients are registered for client_secret_post instead.
+      await res.body?.cancel();
+      res = await this.fetchFn(`${this.hosts.oauth}/oauth2/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          ...form,
+          client_id: id,
+          client_secret: secret,
+        }).toString(),
+      });
+    }
     if (!res.ok) {
-      // Never echo the response body: it can repeat request details.
-      throw new QfError(`token request failed (${res.status})`, res.status);
+      // Only the standard OAuth error code is kept (e.g. invalid_client,
+      // invalid_scope); never the rest of the body.
+      let code = "";
+      try {
+        const j = await res.json() as { error?: unknown };
+        if (typeof j.error === "string" && /^[a-z_]{1,40}$/.test(j.error)) {
+          code = ` ${j.error}`;
+        }
+      } catch { /* not JSON */ }
+      throw new QfError(`token request failed (${res.status}${code})`, res.status);
     }
     const j = await res.json() as { access_token: string; expires_in?: number };
     this.token = j.access_token;
@@ -95,7 +121,7 @@ export class QfClient {
       const res = await this.fetchFn(url, {
         headers: {
           "x-auth-token": await this.accessToken(),
-          "x-client-id": this.cfg.clientId,
+          "x-client-id": this.cfg.clientId.trim(),
           Accept: "application/json",
         },
       });
