@@ -31,6 +31,30 @@ async function diagnose(e: unknown): Promise<never> {
   console.log(`FAIL authentication: ${e instanceof Error ? e.message : e}`);
   const env = (Deno.env.get("QF_ENV") as QfEnv | undefined) ?? "production";
   const other: QfEnv = env === "production" ? "prelive" : "production";
+  // Shape only, never the values: GitHub masks secrets, but not their form.
+  const id = base.clientId, sec = base.clientSecret;
+  const shape = (v: string) =>
+    `${v.trim().length} chars` +
+    (v !== v.trim() ? ", leading/trailing whitespace" : "") +
+    (/^["']|["']$/.test(v.trim()) ? ", wrapped in quotes" : "") +
+    (/\s/.test(v.trim()) ? ", contains spaces" : "");
+  console.log(`     client id: ${shape(id)}${/^[0-9a-f-]{36}$/i.test(id.trim()) ? ", UUID format" : ""}`);
+  console.log(`     client secret: ${shape(sec)}`);
+  // Raw Basic auth without RFC 6749 form-encoding, as some servers expect.
+  const oauth = env === "production" ? "https://oauth2.quran.foundation" : "https://prelive-oauth2.quran.foundation";
+  for (const [label, a, b] of [["unencoded Basic", id, sec], ["ID and secret swapped", sec, id]] as const) {
+    const r = await fetch(`${oauth}/oauth2/token`, {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${btoa(`${a.trim()}:${b.trim()}`)}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: "grant_type=client_credentials&scope=content.quran.read",
+    });
+    let code = "";
+    try { code = String((await r.json()).error ?? ""); } catch { /* */ }
+    console.log(r.ok ? `HINT a token IS issued with ${label}` : `     ${label}: ${r.status} ${/^[a-z_]{1,40}$/.test(code) ? code : ""}`);
+  }
   const tries: [string, QfConfig][] = [
     [`${other} hosts`, { ...base, env: other }],
     ["scope=content", { ...base, scope: "content" }],
