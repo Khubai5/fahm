@@ -22,3 +22,36 @@ jobs:
           export PGBIN=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
           supabase/tests/run_local.sh
           supabase/tests/run_content.sh
+  functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Quran Foundation client unit tests (no network)
+        run: |
+          deno test supabase/functions/_shared/qf_test.ts
+          deno check supabase/functions/qf-audio/index.ts tool/qf_audio_smoke.ts
+  audio-smoke:
+    # Live check against Quran Foundation. Runs only once the repository has
+    # the QF_CLIENT_ID and QF_CLIENT_SECRET secrets; skipped otherwise.
+    runs-on: ubuntu-latest
+    env:
+      QF_CLIENT_ID: ${{ secrets.QF_CLIENT_ID }}
+      QF_CLIENT_SECRET: ${{ secrets.QF_CLIENT_SECRET }}
+      QF_RECITATION_ID: ${{ vars.QF_RECITATION_ID }}
+      QF_SCOPE: ${{ vars.QF_SCOPE }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.QF_CLIENT_ID != ''
+      - uses: denoland/setup-deno@v2
+        if: env.QF_CLIENT_ID != ''
+        with:
+          deno-version: v2.x
+      - name: Every An-Naas Ayah and word plays
+        if: env.QF_CLIENT_ID != ''
+        run: deno run --allow-net --allow-env tool/qf_audio_smoke.ts 114 4,2,2,4,5,3
+      - name: Credentials not added yet
+        if: env.QF_CLIENT_ID == ''
+        run: echo "QF_CLIENT_ID is not set in this repository's secrets; live audio check skipped."

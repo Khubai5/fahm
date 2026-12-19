@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'dart:async';
+
+import 'package:fahm/features/lesson/audio.dart';
 import 'package:fahm/features/lesson/exercises.dart';
 import 'package:fahm/features/lesson/lesson_models.dart';
 import 'package:fahm/features/lesson/lesson_screen.dart';
@@ -64,6 +67,42 @@ List<LessonWord> anNaas() {
       ),
   ];
 }
+
+class FakePlayback implements AudioPlayback {
+  final played = <String>[];
+  final _now = StreamController<String?>.broadcast();
+  @override
+  Stream<String?> get nowPlaying => _now.stream;
+  @override
+  Future<void> play(String url) async {
+    played.add(url);
+    _now.add(url);
+  }
+
+  @override
+  Future<void> stop() async => _now.add(null);
+  @override
+  Future<void> dispose() => _now.close();
+}
+
+Map<String, dynamic> audioJson({int ayah1Words = 4}) => {
+  'surah': 114,
+  'recitation': {'id': 7, 'name': 'Test Reciter (Murattal)'},
+  'ayahs': [
+    {
+      'ayah': 1,
+      'verse_key': '114:1',
+      'url': 'https://verses.quran.foundation/R/114001.mp3',
+      'words': [
+        for (var p = ayah1Words; p >= 1; p--)
+          {
+            'position': p,
+            'url': 'https://audio.qurancdn.com/wbw/114_001_00$p.mp3',
+          },
+      ],
+    },
+  ],
+};
 
 void main() {
   test('displayGloss trims Corpus punctuation for display only', () {
@@ -159,6 +198,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [audioPlaybackProvider.overrideWithValue(FakePlayback())],
         child: MaterialApp(
           home: LessonFlow(
             random: Random(1),
@@ -178,5 +218,89 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Say,'), findsOneWidget);
     expect(find.textContaining('kaho'), findsOneWidget);
+  });
+
+  test('word clips are used only when the word split matches Fahm', () {
+    final a = SurahAudio.fromJson(audioJson());
+    expect(a.reciter, 'Test Reciter (Murattal)');
+    expect(a.ayahUrls[1], endsWith('114001.mp3'));
+    expect(a.wordUrl(1, 2, 4), endsWith('114_001_002.mp3'));
+    expect(a.wordUrl(1, 2, 5), isNull, reason: 'different word count');
+    expect(a.wordUrl(2, 1, 2), isNull, reason: 'no audio for that Ayah');
+  });
+
+  testWidgets('Ayah and word audio play from the streamed URLs', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    addTearDown(tester.view.resetPhysicalSize);
+    final player = FakePlayback();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          audioPlaybackProvider.overrideWithValue(player),
+          surahAudioProvider.overrideWith(
+            (ref, surah) async => SurahAudio.fromJson(audioJson()),
+          ),
+        ],
+        child: MaterialApp(
+          home: LessonFlow(
+            random: Random(1),
+            content: LessonContent(
+              lessonId: 't1-s114-a1',
+              surah: 114,
+              ayah: 1,
+              ayahText: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ',
+              words: words,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Test Reciter'), findsOneWidget);
+    await tester.tap(find.text('Listen to the Ayah'));
+    await tester.pumpAndSettle();
+    expect(player.played.last, endsWith('114001.mp3'));
+    await tester.tap(find.byKey(const Key('lesson-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Listen'));
+    await tester.pumpAndSettle();
+    expect(player.played.last, endsWith('114_001_001.mp3'));
+  });
+
+  testWidgets('without audio the buttons say so and stay disabled', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          audioPlaybackProvider.overrideWithValue(FakePlayback()),
+          surahAudioProvider.overrideWith(
+            (ref, surah) async => throw Exception('offline'),
+          ),
+        ],
+        child: MaterialApp(
+          home: LessonFlow(
+            content: LessonContent(
+              lessonId: 't1-s114-a1',
+              surah: 114,
+              ayah: 1,
+              ayahText: 'قُلْ',
+              words: words,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final button = find.ancestor(
+      of: find.text('Audio unavailable right now'),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
+    expect(button, findsOneWidget);
+    expect(tester.widget<ButtonStyleButton>(button).onPressed, isNull);
   });
 }

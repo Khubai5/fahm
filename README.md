@@ -28,7 +28,7 @@ Planning documents: Stage 1 product plan and mascot brief (shared in the project
 | Canonical text tables, checksums, review status, Tanzil importer | Implemented (M4) |
 | An-Naas Arabic text (Tanzil Simple 1.1) and Urdu word meanings (Hafiz Nazar Ahmad) | Imported; Urdu and Roman Urdu approved by Khubaib on 2026-12-15 |
 | An-Naas English meanings, grammar and transliteration (Quranic Arabic Corpus, from screenshots) | Imported; approved by Khubaib on 2026-12-15; root and lemma not yet recorded |
-| Audio | **Not built yet**: word cards show a disabled "Audio coming soon" button |
+| Audio: Ayah recitation and word-by-word clips streamed from Quran Foundation through the `qf-audio` Edge Function (the secret stays on the server; nothing is rehosted) | Implemented; **needs Quran Foundation credentials** (see "Audio setup") |
 | Bundle id `app.fahm` | **Placeholder**, change before store setup |
 
 ## Run it
@@ -73,3 +73,25 @@ supabase/
   migrations/   SQL migrations, one schema per area
   tests/        local RLS test harness
 ```
+
+## Audio setup
+
+Audio comes from the Quran Foundation Content API. The app never holds the
+client secret: it calls the `qf-audio` Edge Function, which gets a token,
+looks up the Ayah and word audio URLs, and returns them. The phone then
+streams the files from Quran Foundation's CDN. Pre-live credentials only
+cover Surahs 1 and 2, so use production credentials.
+
+1. Create a Backend/server app at https://dev-console.quran.foundation and
+   note the production client ID and secret.
+2. In this GitHub repository, add the secrets `QF_CLIENT_ID` and
+   `QF_CLIENT_SECRET`. CI then runs `tool/qf_audio_smoke.ts`, which checks
+   that all six An-Naas Ayahs and their 20 word clips stream.
+3. Add `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF` secrets, then run
+   the "Deploy audio function" workflow from the Actions tab. It copies the
+   Quran Foundation secrets to Supabase and deploys `qf-audio`.
+
+Optional repository variables: `QF_RECITATION_ID` (an Ayah-by-Ayah
+recitation id, default 7) and `QF_SCOPE`.
+
+Local check: `QF_CLIENT_ID=... QF_CLIENT_SECRET=... deno run --allow-net --allow-env tool/qf_audio_smoke.ts`
