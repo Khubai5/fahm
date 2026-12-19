@@ -40,6 +40,12 @@ async function diagnose(e: unknown): Promise<never> {
     (/\s/.test(v.trim()) ? ", contains spaces" : "");
   console.log(`     client id: ${shape(id)}${/^[0-9a-f-]{36}$/i.test(id.trim()) ? ", UUID format" : ""}`);
   console.log(`     client secret: ${shape(sec)}`);
+  // Short one-way fingerprints show whether stored values changed between
+  // runs without revealing them.
+  const fp = async (v: string) =>
+    Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v.trim()))))
+      .slice(0, 3).map((b) => b.toString(16).padStart(2, "0")).join("");
+  console.log(`     fingerprints: id ${await fp(id)}, secret ${await fp(sec)}`);
   // Raw Basic auth without RFC 6749 form-encoding, as some servers expect.
   const oauth = env === "production" ? "https://oauth2.quran.foundation" : "https://prelive-oauth2.quran.foundation";
   for (const [label, a, b] of [["unencoded Basic", id, sec], ["ID and secret swapped", sec, id]] as const) {
